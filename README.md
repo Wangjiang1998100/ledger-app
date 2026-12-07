@@ -62,7 +62,7 @@ ledger-app/
 ## 手机安装与服务器
 - 下载页：<http://101.37.182.234/ledger/>
 - APK 直链：<http://101.37.182.234/ledger/app.apk>（包名 `com.milestac.receiptledger`，Android 7.0+）
-- 云端接口：`http://101.37.182.234/ledger/api.py?p=`，可在 App 的「我的 → 服务器」中更改
+- 云端接口：`http://101.37.182.234/ledger/api.py?p=`，安装包内置，App 内不再显示服务器配置
 - 服务器侧：`site/ledger/api.py`（IIS CGI）→ `127.0.0.1:8765/api/*`（Python 服务，由计划任务 `LedgerApiService` 常驻）→ MySQL `ledger_app`（仅监听 127.0.0.1:3306）；公网仅 80 端口开放，每日 03:00 计划任务 `LedgerMysqlBackup` 全库备份
 - 使用顺序：注册/登录 → 记账或拍小票 → 「推送数据到云端」→ 确认；换机登录同账号后「从云端恢复」
 
