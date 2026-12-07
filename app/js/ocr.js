@@ -127,7 +127,7 @@ const OCR = (() => {
     const out = [];
     try {
       report('正在加载中文识别包…', 0.02);
-      worker = await Tesseract.createWorker(['chi_sim', 'eng'], 1, {
+      const options = {
         logger: m => {
           const p = typeof m.progress === 'number' ? m.progress : 0;
           const label = m.status === 'recognizing text' ? '正在识别文字…' :
@@ -135,7 +135,15 @@ const OCR = (() => {
             m.status === 'initializing tesseract' ? '正在初始化引擎…' : '正在准备…';
           report(label, Math.min(0.98, 0.05 + p * 0.9));
         }
-      });
+      };
+      // 原生 Android 版：引擎、核心与语言包全部随 APK 内置，识别完全离线
+      if (window.LEDGER_OFFLINE_OCR) {
+        options.workerPath = '/tesseract/worker.min.js';
+        options.corePath = '/tesseract';
+        options.langPath = '/tesseract/lang';
+        options.workerBlobURL = false;
+      }
+      worker = await Tesseract.createWorker(['chi_sim', 'eng'], 1, options);
       const arr = Array.from(files);
       for (let i = 0; i < arr.length; i++) {
         report(`正在处理第 ${i + 1}/${arr.length} 张…`, 0.05 + i / arr.length * 0.9);
