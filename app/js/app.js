@@ -6,11 +6,19 @@
     budgetTotal: 0, categoryBudgets: {}, recurring: [],
     entryType: 'expense', entryCategory: '', entryImage: null,
     ocrResults: [], editId: null, installPrompt: null,
-    authMode: 'login', cloudStatus: null, pushPayload: null
+    authMode: 'login', cloudStatus: null, pushPayload: null,
+    flowType: 'expense', flowCategory: '', calcExpr: '', calcDate: '', calcAccount: ''
   };
 
   async function loadSettings() {
     state.categories = await DB.getSetting('categories', U.CATEGORIES);
+    // 版本升级：把新增的默认分类补进已有用户的字典，不改动原有项
+    const known = new Set(state.categories.map(c => c.name));
+    const missing = U.CATEGORIES.filter(c => !known.has(c.name));
+    if (missing.length) {
+      state.categories = state.categories.concat(missing);
+      await DB.setSetting('categories', state.categories);
+    }
     state.accounts = await DB.getSetting('accounts', U.ACCOUNTS);
     state.budgetTotal = await DB.getSetting('budgetTotal', 0);
     state.categoryBudgets = await DB.getSetting('categoryBudgets', {});
@@ -23,10 +31,14 @@
     await renderMe();
   }
 
-  function go(page) {
+  function showPage(page) {
     document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === `page-${page}`));
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.page === page));
     window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+  function go(page) {
+    if (page === 'entry') { openEntryFlow(); return; }
+    showPage(page);
   }
 
   /* ---------- 首页 ---------- */
@@ -73,7 +85,7 @@
     </div>`;
   }
 
-  /* ---------- 随手记 ---------- */
+  /* ---------- 详细记账 ---------- */
   function renderEntry() {
     const cs = state.categories.filter(c => !c.type || c.type === state.entryType);
     if (!cs.some(c => c.name === state.entryCategory)) state.entryCategory = cs[0]?.name || '其他';
@@ -94,6 +106,107 @@
     await DB.addBill(bill);
     $('entryAmount').value = ''; $('entryNote').value = ''; state.entryImage = null;
     await refresh(); U.toast('已保存'); go('home');
+  }
+
+  /* ---------- 记一笔：分类选择 + 数字键盘 ---------- */
+  function showFlowView(id) {
+    document.querySelectorAll('.flow-view').forEach(v => v.classList.toggle('active', v.id === id));
+  }
+  function openEntryFlow() {
+    closeAuth();
+    state.flowType = state.entryType === 'transfer' ? 'expense' : state.entryType;
+    state.flowCategory = '';
+    document.querySelectorAll('[data-ctype]').forEach(b => b.classList.toggle('active', b.dataset.ctype === state.flowType));
+    renderCatGrid();
+    showFlowView('catView');
+    $('entryFlow').classList.remove('hidden');
+  }
+  function closeEntryFlow() { $('entryFlow').classList.add('hidden'); }
+  function renderCatGrid() {
+    const cs = state.categories.filter(c => (c.type || 'expense') === state.flowType);
+    $('catGrid').innerHTML = cs.map(c => {
+      const icon = Icons.svg(c.name) || `<span class="cat-fallback">${U.esc(c.icon || c.name.slice(0, 1))}</span>`;
+      return `<button class="cat-cell ${c.name === state.flowCategory ? 'active' : ''}" data-flowcat="${U.esc(c.name)}"><span class="cat-circle">${icon}</span><span>${U.esc(c.name)}</span></button>`;
+    }).join('') + `<button class="cat-cell" data-flowsetting="1"><span class="cat-circle">${Icons.svg('设置')}</span><span>设置</span></button>`;
+  }
+  function openCalc(name) {
+    state.flowCategory = name;
+    state.calcExpr = '';
+    state.calcDate = U.today();
+    $('calcNote').value = '';
+    $('calcDateInput').value = state.calcDate;
+    $('calcDateLabel').textContent = '今天';
+    $('calcAccountSelect').innerHTML = state.accounts.map(a => `<option>${U.esc(a)}</option>`).join('');
+    const c = U.cat(name, state.flowType);
+    $('calcCat').innerHTML = (Icons.svg(name, 20) || U.esc(c.icon || name)) + `<span>${U.esc(name)}</span>`;
+    updateAmount();
+    showFlowView('calcView');
+  }
+  function evalExpr(e) {
+    if (!e) return 0;
+    const parts = String(e).replace(/[+\-]+$/, '').split(/([+-])/).filter(x => x !== '');
+    let total = 0, sign = 1;
+    for (const p of parts) {
+      if (p === '+') sign = 1;
+      else if (p === '-') sign = -1;
+      else total += sign * (parseFloat(p) || 0);
+    }
+    return Math.round(total * 100) / 100;
+  }
+  function updateAmount() {
+    const e = state.calcExpr;
+    $('calcAmount').textContent = !e ? '0.00'
+      : (/[+\-]/.test(e.slice(1)) || /[+\-]$/.test(e)) ? U.money(evalExpr(e)) : e;
+  }
+  function pressKey(k) {
+    const e = state.calcExpr;
+    if (k === 'back') state.calcExpr = e.slice(0, -1);
+    else if (k === 'today') {
+      state.calcDate = U.today(); $('calcDateInput').value = state.calcDate;
+      $('calcDateLabel').textContent = '今天'; U.toast('日期已设为今天');
+    }
+    else if (k === 'done') { saveCalc(); return; }
+    else if (/^[0-9]$/.test(k)) {
+      const seg = e.split(/[+-]/).pop();
+      if (seg.includes('.') && seg.length - seg.indexOf('.') > 2) return;
+      if (!seg && k === '0') return;
+      state.calcExpr = seg === '0' ? e.slice(0, -1) + k : e + k;
+    }
+    else if (k === '.') {
+      const seg = e.split(/[+-]/).pop();
+      if (seg.includes('.')) return;
+      state.calcExpr = e ? e + '.' : '0.';
+    }
+    else if (k === '+' || k === '-') {
+      if (!e) return;
+      if (/[+\-]$/.test(e)) state.calcExpr = e.slice(0, -1) + k;
+      else if (/\.$/.test(e)) return;
+      else state.calcExpr = e + k;
+    }
+    updateAmount();
+  }
+  async function saveCalc() {
+    const amount = evalExpr(state.calcExpr);
+    if (!amount || amount <= 0) { U.toast('请输入有效金额'); return; }
+    await DB.addBill({
+      id: U.uid(), type: state.flowType, amount, category: state.flowCategory,
+      account: $('calcAccountSelect').value || state.accounts[0] || '现金',
+      date: $('calcDateInput').value || state.calcDate || U.today(),
+      note: $('calcNote').value.trim(), image: null, fromOcr: false, createdAt: Date.now()
+    });
+    closeEntryFlow();
+    await refresh(); U.toast('已保存'); go('home');
+  }
+  function openDetailFromFlow() {
+    const amount = evalExpr(state.calcExpr), note = $('calcNote').value.trim();
+    const date = $('calcDateInput').value || U.today();
+    closeEntryFlow();
+    state.entryType = state.flowType; state.entryCategory = state.flowCategory;
+    document.querySelectorAll('.type-btn[data-type]').forEach(b => b.classList.toggle('active', b.dataset.type === state.entryType));
+    renderEntry();
+    if (amount) $('entryAmount').value = amount;
+    $('entryNote').value = note; $('entryDate').value = date;
+    showPage('entry');
   }
 
   /* ---------- OCR ---------- */
@@ -250,8 +363,6 @@
   /* ---------- 我的 / 账号与云同步 ---------- */
   async function renderMe() {
     const u = Cloud.user();
-    $('apiBaseInput').value = Cloud.base();
-    $('serverHint').textContent = '当前接口：' + Cloud.base();
     $('authBox').classList.toggle('hidden', !!u);
     $('profileBox').classList.toggle('hidden', !u);
     if (!u) return;
@@ -275,12 +386,42 @@
     }
   }
 
+  /* ---------- 启动登录校验 / 认证弹窗 ---------- */
   function setAuthMode(mode) {
     state.authMode = mode;
     document.querySelectorAll('[data-auth]').forEach(b => b.classList.toggle('active', b.dataset.auth === mode));
     $('nickGroup').classList.toggle('hidden', mode !== 'register');
     $('authSubmit').textContent = mode === 'register' ? '注册并登录' : '登录';
+    $('authModalTitle').textContent = mode === 'register' ? '注册账号' : '账号登录';
     $('authPass').setAttribute('autocomplete', mode === 'register' ? 'new-password' : 'current-password');
+  }
+  function openAuth(mode) {
+    setAuthMode(mode || 'login');
+    $('authPass').value = '';
+    $('authMask').classList.remove('hidden');
+  }
+  function closeAuth() { $('authMask').classList.add('hidden'); }
+  function closeGate(showTip) {
+    $('gateMask').classList.add('hidden');
+    if (showTip) U.toast('已进入本机试用模式，可随时在「我的」中登录');
+  }
+  async function checkSession() {
+    if (!Cloud.token() || !Cloud.user()) { $('gateMask').classList.remove('hidden'); return; }
+    try {
+      await Promise.race([
+        Cloud.me(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
+      ]);
+      $('gateMask').classList.add('hidden');
+    } catch (e) {
+      // 离线时保留会话放行；服务端明确判定会话失效（401）时云客户端已清空 token
+      if (!Cloud.token()) {
+        $('gateMask').classList.remove('hidden');
+        U.toast('登录已失效，请重新登录');
+      } else {
+        $('gateMask').classList.add('hidden');
+      }
+    }
   }
 
   async function submitAuth() {
@@ -298,7 +439,10 @@
         U.toast('登录成功');
       }
       $('authPass').value = '';
-      await refresh(); go('me');
+      const stayMe = $('page-me').classList.contains('active');
+      closeAuth(); closeGate();
+      await refresh();
+      if (!stayMe) go('home');
     } catch (e) {
       U.toast(e.message || '操作失败');
     } finally {
@@ -400,8 +544,8 @@
     $('prevMonth').onclick = async () => { state.month = U.shiftMonth(state.month, -1); await refresh(); };
     $('nextMonth').onclick = async () => { state.month = U.shiftMonth(state.month, 1); await refresh(); };
 
-    document.querySelectorAll('.type-btn').forEach(b => b.onclick = () => {
-      document.querySelectorAll('.type-btn').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.type-btn[data-type]').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.type-btn[data-type]').forEach(x => x.classList.toggle('active', x === b));
       state.entryType = b.dataset.type; state.entryCategory = ''; renderEntry();
     });
     $('entryCategories').onclick = e => {
@@ -480,23 +624,37 @@
       await DB.clearAll(); await refresh(); U.toast('已清空');
     };
 
-    $('btnSaveBase').onclick = () => {
-      const v = $('apiBaseInput').value.trim();
-      if (!/^https?:\/\//i.test(v)) { U.toast('请填写 http:// 或 https:// 开头的接口地址'); return; }
-      Cloud.setBase(v); $('serverHint').textContent = '已保存：' + Cloud.base();
-      U.toast('服务器地址已保存');
-    };
-    $('btnTestBase').onclick = async () => {
-      const v = $('apiBaseInput').value.trim();
-      if (/^https?:\/\//i.test(v)) Cloud.setBase(v);
-      $('serverHint').textContent = '正在连接…';
-      try {
-        const h = await Cloud.health();
-        $('serverHint').textContent = '连接成功：' + (h.service || 'ledger') + ' · 已注册 ' + h.registeredUsers + ' 个账号';
-        U.toast('服务器连接正常');
-      } catch (e) { $('serverHint').textContent = '连接失败：' + e.message; U.toast('连接失败'); }
-    };
+    /* 启动登录校验与认证弹窗 */
+    $('gateRegister').onclick = () => openAuth('register');
+    $('gateLogin').onclick = () => openAuth('login');
+    $('gateTrial').onclick = () => closeGate(true);
+    $('gateCancel').onclick = () => closeGate(true);
+    $('closeAuth').onclick = closeAuth;
+    $('cancelAuth').onclick = closeAuth;
+    $('authMask').onclick = e => { if (e.target === $('authMask')) closeAuth(); };
+    $('btnOpenAuthLogin').onclick = () => openAuth('login');
+    $('btnOpenAuthRegister').onclick = () => openAuth('register');
     document.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => { setAuthMode(b.dataset.auth); $('authPass').value = ''; });
+
+    /* 记一笔：分类选择 + 数字键盘 */
+    $('catCancel').onclick = closeEntryFlow;
+    $('calcCancel').onclick = () => showFlowView('catView');
+    $('catGrid').onclick = e => {
+      if (e.target.closest('[data-flowsetting]')) { closeEntryFlow(); openDrawer(); return; }
+      const b = e.target.closest('[data-flowcat]'); if (!b) return;
+      state.flowCategory = b.dataset.flowcat;
+      renderCatGrid(); openCalc(b.dataset.flowcat);
+    };
+    document.querySelectorAll('[data-ctype]').forEach(b => b.onclick = () => {
+      document.querySelectorAll('[data-ctype]').forEach(x => x.classList.toggle('active', x === b));
+      state.flowType = b.dataset.ctype; state.flowCategory = ''; renderCatGrid();
+    });
+    $('keypad').onclick = e => { const b = e.target.closest('[data-key]'); if (b) pressKey(b.dataset.key); };
+    $('calcDetail').onclick = openDetailFromFlow;
+    $('calcDateInput').onchange = e => {
+      state.calcDate = e.target.value || U.today();
+      $('calcDateLabel').textContent = state.calcDate === U.today() ? '今天' : state.calcDate.slice(5);
+    };
     $('authSubmit').onclick = submitAuth;
     $('authPass').onkeydown = e => { if (e.key === 'Enter') submitAuth(); };
     $('btnPush').onclick = openPushConfirm;
@@ -506,6 +664,7 @@
       if (!confirm('确定退出登录吗？本机数据不会被删除。')) return;
       try { await Cloud.logout(); } catch (_) { Cloud.clearSession(); }
       state.cloudStatus = null; await refresh(); U.toast('已退出登录');
+      $('gateMask').classList.remove('hidden');
     };
     $('closePush').onclick = () => $('pushMask').classList.add('hidden');
     $('cancelPush').onclick = () => $('pushMask').classList.add('hidden');
@@ -531,6 +690,7 @@
     try {
       await DB.init(); await loadSettings(); bind(); setAuthMode('login'); await refresh();
       $('entryDate').value = U.today();
+      checkSession();
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
       if (window.matchMedia('(display-mode: standalone)').matches) $('installTip').textContent = '已以独立 App 模式运行。';
     } catch (e) {
