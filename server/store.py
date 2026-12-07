@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""小票记账 · 统一数据访问层
+"""肖肖账本 · 统一数据访问层
 
 对 HTTP 层暴露一致接口，支持两种后端：
   - sqlite : 本机零依赖开发/回退，单文件 server/data/ledger.db（JSON payload 存储）
