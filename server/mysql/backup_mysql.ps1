@@ -1,10 +1,10 @@
 # 肖肖账本 · MySQL 每日备份脚本（在服务器上以管理员运行）
-# 输出目录 C:\deskpet\ledger\backup，保留最近 14 天；配合计划任务 LedgerMysqlBackup 每日 03:00 执行。
+# 输出目录 C:\ledger\backup，保留最近 14 天；配合计划任务 LedgerMysqlBackup 每日 03:00 执行。
 # root 凭据从服务器本地文件读取，脚本内不含任何明文密码。
 $ErrorActionPreference = "Continue"
-$dump = "C:\deskpet\mysql\mysql-8.0.29-winx64\bin\mysqldump.exe"
-$pwdFile = "C:\deskpet\mysql\root_password.txt"
-$dir = "C:\deskpet\ledger\backup"
+$dump = "C:\ledger\mysql\mysql-8.0.29-winx64\bin\mysqldump.exe"
+$pwdFile = "C:\ledger\mysql\root_password.txt"
+$dir = "C:\ledger\backup"
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 $rootPwd = (Get-Content $pwdFile -Raw).Trim()
 $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
