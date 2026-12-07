@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+*.apk
+*.aab
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 本机数据库与运行产物（含账号哈希与账目，不入库）
+server/data/*.db
+server/data/*.db-*
+server/data/*.sqlite*
