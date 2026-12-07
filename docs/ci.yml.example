@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 检查前端脚本语法
+        run: |
+          for f in app/js/*.js app/sw.js; do node --check "$f"; done
+      - name: 检查必需文件
+        run: |
+          test -f app/index.html
+          test -f app/manifest.webmanifest
+          test -f app/js/ocr.js
+          echo "ledger app structure OK"
