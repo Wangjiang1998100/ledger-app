@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""小票记账 · HTTP 数据服务
+"""肖肖账本 · HTTP 数据服务
 
 只负责 HTTP/CORS/路由/限流，数据访问统一交给 server/store.py。
 零第三方依赖（云端 mysql 后端使用内置的纯 Python pymysql 驱动）。
@@ -173,7 +173,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="小票记账数据服务")
+    parser = argparse.ArgumentParser(description="肖肖账本数据服务")
     parser.add_argument("--host", default="127.0.0.1", help="监听地址，手机同网测试用 0.0.0.0")
     parser.add_argument("--port", type=int, default=8765, help="监听端口，默认 8765")
     parser.add_argument("--db", default=None, choices=["sqlite", "mysql"], help="数据库后端，缺省读 db_config.json")
@@ -184,7 +184,7 @@ def main():
     handler = partial(Handler)
     server = ThreadingHTTPServer((args.host, args.port), handler)
     server.daemon_threads = True
-    print("小票记账数据服务已启动")
+    print("肖肖账本数据服务已启动")
     print("  应用地址: http://%s:%d/" % ("127.0.0.1" if args.host == "0.0.0.0" else args.host, args.port))
     print("  数据库:   %s" % store.name)
     print("  停止服务: Ctrl+C")
