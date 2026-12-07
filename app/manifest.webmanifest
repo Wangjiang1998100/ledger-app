@@ -1,0 +1,16 @@
+{
+  "name": "小票记账 - 智能识别记账",
+  "short_name": "小票记账",
+  "description": "手机端记账工具，支持小票 OCR 智能识别入账",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F6F5",
+  "theme_color": "#1B6E5B",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
