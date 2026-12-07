@@ -1,5 +1,5 @@
-/* 离线缓存：核心应用文件本地可用；OCR 语言包首次需联网 */
-const CACHE = 'ledger-v0.2';
+/* 离线缓存：核心应用文件本地可用；原生版 OCR 引擎与语言包随 APK 内置 */
+const CACHE = 'ledger-v0.3';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
   './css/styles.css?v=2',
