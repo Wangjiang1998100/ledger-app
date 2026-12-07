@@ -250,6 +250,8 @@
   /* ---------- 我的 / 账号与云同步 ---------- */
   async function renderMe() {
     const u = Cloud.user();
+    $('apiBaseInput').value = Cloud.base();
+    $('serverHint').textContent = '当前接口：' + Cloud.base();
     $('authBox').classList.toggle('hidden', !!u);
     $('profileBox').classList.toggle('hidden', !u);
     if (!u) return;
@@ -478,6 +480,22 @@
       await DB.clearAll(); await refresh(); U.toast('已清空');
     };
 
+    $('btnSaveBase').onclick = () => {
+      const v = $('apiBaseInput').value.trim();
+      if (!/^https?:\/\//i.test(v)) { U.toast('请填写 http:// 或 https:// 开头的接口地址'); return; }
+      Cloud.setBase(v); $('serverHint').textContent = '已保存：' + Cloud.base();
+      U.toast('服务器地址已保存');
+    };
+    $('btnTestBase').onclick = async () => {
+      const v = $('apiBaseInput').value.trim();
+      if (/^https?:\/\//i.test(v)) Cloud.setBase(v);
+      $('serverHint').textContent = '正在连接…';
+      try {
+        const h = await Cloud.health();
+        $('serverHint').textContent = '连接成功：' + (h.service || 'ledger') + ' · 已注册 ' + h.registeredUsers + ' 个账号';
+        U.toast('服务器连接正常');
+      } catch (e) { $('serverHint').textContent = '连接失败：' + e.message; U.toast('连接失败'); }
+    };
     document.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => { setAuthMode(b.dataset.auth); $('authPass').value = ''; });
     $('authSubmit').onclick = submitAuth;
     $('authPass').onkeydown = e => { if (e.key === 'Enter') submitAuth(); };
