@@ -152,6 +152,6 @@ def build(api_base, out):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--api-base", default=DEFAULT_API)
-    ap.add_argument("--out", default=str(ROOT.parent / "ledger-app-android-test" / "肖肖账本-v0.5.0-native.apk"))
+    ap.add_argument("--out", default=str(ROOT.parent / "ledger-app-android-test" / "肖肖账本-v0.5.1-native.apk"))
     a = ap.parse_args()
     build(a.api_base, Path(a.out))
