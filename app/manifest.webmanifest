@@ -1,6 +1,6 @@
 {
-  "name": "小票记账 - 智能识别记账",
-  "short_name": "小票记账",
+  "name": "肖肖账本 - 智能识别记账",
+  "short_name": "肖肖账本",
   "description": "手机端记账工具，支持小票 OCR 智能识别入账",
   "start_url": "./index.html",
   "scope": "./",
