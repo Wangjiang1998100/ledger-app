@@ -20,7 +20,7 @@ code{background:#eef3f0;padding:2px 6px;border-radius:4px;font-size:12px}a{color
 <body>
 <div class="wrap">
   <div class="card">
-    <div class="badge">原生 Android 安装包 · v0.3.2</div>
+    <div class="badge">原生 Android 安装包 · v0.4.0</div>
     <h1>肖肖账本</h1>
     <p class="sub">小票 OCR 智能识别记账 · 界面与识别引擎随包内置，断网也能记账</p>
     <a class="btn" href="app.apk">下载安装到手机</a>
@@ -31,14 +31,15 @@ code{background:#eef3f0;padding:2px 6px;border-radius:4px;font-size:12px}a{color
     <ol>
       <li>用手机浏览器打开本页，点击上方按钮下载 APK。</li>
       <li>下载完成后点击安装包，按提示允许「安装未知来源应用」。</li>
-      <li>打开「肖肖账本」，在「我的」里注册或登录账号，即可把账单推送到云端。</li>
-      <li>点「拍小票」时授权相机，选择或直接拍摄超市小票，识别在手机本地完成。</li>
+      <li>打开「肖肖账本」，启动时会提示注册 / 登录，也可选「直接试用」先在本机记账。</li>
+      <li>点底部「记一笔」，选分类后用数字键盘输入金额；「拍小票」授权相机即可本地识别入账。</li>
+      <li>登录后在「我的」中确认推送，账单才会写入服务器数据库对应账号下。</li>
     </ol>
   </div>
   <div class="card">
     <h2>数据与服务器</h2>
     <p style="margin:0;color:#44554f;font-size:14px">账目先保存在手机本地；在「我的」中确认推送后，才会写入服务器数据库中该账号名下。可随时用「从云端恢复」取回。小票图片与 OCR 识别不会上传。</p>
-    <p class="note" style="margin:14px 0 0">接口地址：<code>http://101.37.182.234/ledger/api.py?p=</code>。如需更换服务器，可在 App 的「我的 → 服务器」中修改。</p>
+    <p class="note" style="margin:14px 0 0">接口地址：<code>http://101.37.182.234/ledger/api.py?p=</code>。</p>
   </div>
   <p style="text-align:center;color:#93a29c;font-size:12px">杭州吉拉朵科技 · 手机端测试版</p>
 </div>
