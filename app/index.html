@@ -150,6 +150,13 @@
     <section class="page" id="page-me">
       <div class="page-head"><h2>我的</h2><p>账号与云端数据推送</p></div>
 
+      <div class="card">
+        <div class="card-head"><h3>服务器</h3><span class="muted small">数据推送目标</span></div>
+        <div class="form-group"><label>接口地址</label><input id="apiBaseInput" spellcheck="false" placeholder="http://服务器地址/ledger/api.py"></div>
+        <div class="btn-row"><button class="btn" id="btnSaveBase">保存地址</button><button class="btn" id="btnTestBase">测试连接</button></div>
+        <p class="muted small" id="serverHint" style="margin:10px 0 0"></p>
+      </div>
+
       <div class="card" id="authBox">
         <div class="card-head"><h3>登录 / 注册</h3><span class="muted small">数据存到你自己的账号下</span></div>
         <div class="type-switch" id="authSwitch">
@@ -160,14 +167,14 @@
         <div class="form-group"><label>密码</label><input id="authPass" type="password" autocomplete="current-password" maxlength="128" placeholder="至少 6 位"></div>
         <div class="form-group hidden" id="nickGroup"><label>昵称（选填）</label><input id="authNick" maxlength="24" placeholder="不填则用用户名"></div>
         <button class="btn primary block" id="authSubmit">登录</button>
-        <p class="muted small" style="margin:10px 0 0">本机数据服务需保持运行；账号与账目仅保存在你指定的数据库中。</p>
+        <p class="muted small" style="margin:10px 0 0">账号与账目保存在上面指定的服务器数据库中；不填写密码时不会写入任何凭据。</p>
       </div>
 
       <div id="profileBox" class="hidden">
         <div class="card profile-card">
           <div class="avatar" id="profileAvatar">我</div>
           <div class="profile-info"><strong id="profileNick">—</strong><small id="profileUser">—</small></div>
-          <span class="badge-online">本机服务</span>
+          <span class="badge-online">云端已连接</span>
         </div>
         <div class="card">
           <div class="card-head"><h3>数据概览</h3><button class="text-btn" id="btnRefreshStatus">刷新</button></div>
