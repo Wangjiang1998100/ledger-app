@@ -207,6 +207,58 @@ main{padding:16px 16px 8px}
 .tabbar .tab{padding-left:1px;padding-right:1px}
 .tabbar .tab>span{font-size:18px}
 
+/* 记一笔：分类选择 + 数字键盘 */
+.entry-flow{position:fixed;inset:0;left:50%;transform:translateX(-50%);width:100%;max-width:720px;background:#fff;z-index:55;overflow:hidden}
+.flow-view{position:absolute;inset:0;display:none;flex-direction:column}
+.flow-view.active{display:flex;animation:fade .18s ease}
+.cat-head,.calc-head{position:relative;flex:none;height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;background:#FFD34E;display:flex;align-items:center;justify-content:center}
+.cat-tabs{display:flex;gap:34px;height:100%;align-items:center}
+.cat-tab{position:relative;height:100%;padding:0 4px;font-size:16px;color:#5A4B18}
+.cat-tab.active{color:#26241D;font-weight:600}
+.cat-tab.active::after{content:"";position:absolute;left:50%;bottom:7px;transform:translateX(-50%);width:24px;height:3px;border-radius:3px;background:#26241D}
+.cat-cancel,.cat-more{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 16px);font-size:14px;color:#3A3320}
+.cat-more{right:14px}
+.calc-cat{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:500;color:#26241D}
+.calc-cat svg{width:20px;height:20px}
+.calc-head .cat-cancel{left:14px;right:auto}
+.cat-grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:18px 4px;padding:24px 12px 40px}
+.cat-cell{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:#6B7671}
+.cat-circle{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:#EDF3F0;color:#3F6B5C;border:1px solid #E2EAE5}
+.cat-circle svg{width:27px;height:27px}
+.cat-circle .cat-fallback{font-size:20px;font-weight:500}
+.cat-cell.active .cat-circle{background:#FFD34E;color:#2B2A24;border-color:#F0BF32;box-shadow:0 3px 9px rgba(240,191,50,.35)}
+.cat-cell.active{color:#1B6E5B;font-weight:600}
+.calc-amount{flex:none;text-align:right;font-size:36px;font-weight:400;letter-spacing:1px;padding:22px 22px 16px;color:#20241F}
+.calc-note-wrap{flex:none;padding:0 16px 12px}
+.calc-note-wrap input{width:100%;padding:12px 14px;border:none;border-radius:8px;background:#F3F4F4;font-size:14px;outline:none}
+.calc-note-wrap input::placeholder{color:#9AA0A0}
+.calc-meta{flex:none;display:flex;gap:10px;align-items:center;padding:0 16px 12px}
+.calc-meta-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#78807C;background:#F7F8F8;border-radius:16px;padding:5px 10px;position:relative}
+.calc-meta-btn input[type=date],.calc-meta-btn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:none;font-size:12px}
+.keypad{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);border-top:1px solid #ECEDED;min-height:230px}
+.keypad button{display:grid;place-items:center;font-size:21px;color:#33383A;border-right:1px solid #EFF0F0;border-bottom:1px solid #EFF0F0;background:#fff}
+.keypad button:nth-child(4n){border-right:none}
+.keypad button:active{background:#F2F4F4}
+.keypad .key-fn{font-size:19px;color:#4B5153;display:flex;align-items:center;justify-content:center;gap:5px}
+.keypad .key-fn svg{width:19px;height:19px}
+.keypad .key-done{background:#FFD34E;color:#2B2A24;font-size:17px;font-weight:500}
+
+/* 启动登录校验 */
+.gate-mask{position:fixed;inset:0;z-index:70;background:rgba(64,64,64,.62);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:0 10px calc(10px + env(safe-area-inset-bottom))}
+.gate-center{margin-top:19vh;display:flex;flex-direction:column;align-items:center;gap:8px}
+.gate-logo{width:88px;height:88px;border-radius:20px;overflow:hidden}
+.gate-logo img{width:100%;height:100%;display:block}
+.gate-title{color:rgba(255,255,255,.82);font-size:17px}
+.gate-sub{color:rgba(255,255,255,.5);font-size:12px}
+.gate-actions{width:100%;max-width:680px}
+.gate-sheet{background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.gate-sheet button{height:52px;font-size:15px;color:#26302C;border-bottom:1px solid #ECEDED}
+.gate-sheet button:last-child{border-bottom:none}
+.gate-sheet button:active{background:#F4F5F5}
+.gate-sheet.gate-cancel{width:100%;margin-top:9px;font-size:15px;font-weight:500}
+#authMask{z-index:75}
+.toast{z-index:90}
+
 @media(min-width:760px){
   .app-shell{box-shadow:0 0 30px rgba(0,0,0,.05)}
   main{padding:22px 24px}
