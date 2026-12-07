@@ -11,7 +11,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>肖肖账本 · Ledger</title>
-<link rel="stylesheet" href="css/styles.css?v=4">
+<link rel="stylesheet" href="css/styles.css?v=5">
 </head>
 <body>
 <div class="app-shell">
@@ -19,7 +19,7 @@
   <header class="topbar">
     <div class="brand">
       <span class="brand-mark">肖</span>
-      <div><strong>肖肖账本</strong><small id="topSubtitle">本地优先 · 隐私记账</small></div>
+      <div><strong>肖肖账本</strong></div>
     </div>
     <button class="icon-btn" id="btnSettings" aria-label="设置">
       <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.64h.03A1.7 1.7 0 0 0 10.06 3.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 9v.03A1.7 1.7 0 0 0 20.9 10.06H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>
@@ -47,7 +47,7 @@
 
       <div class="quick-actions">
         <button class="quick-btn primary" data-go="entry">
-          <span class="qicon">✎</span><span><strong>随手记</strong><small>3 秒快速记录</small></span>
+          <span class="qicon">✎</span><span><strong>记一笔</strong><small>3 秒快速记录</small></span>
         </button>
         <button class="quick-btn accent" data-go="ocr">
           <span class="qicon">▤</span><span><strong>拍小票</strong><small>智能识别入账</small></span>
@@ -70,9 +70,9 @@
       </div>
     </section>
 
-    <!-- 随手记 -->
+    <!-- 详细记账 -->
     <section class="page" id="page-entry">
-      <div class="page-head"><h2>随手记</h2><p>金额、分类、支付方式，几步完成</p></div>
+      <div class="page-head"><h2>详细记账</h2><p>金额、分类、支付方式，几步完成</p></div>
       <div class="card entry-card">
         <div class="type-switch">
           <button class="type-btn active" data-type="expense">支出</button>
@@ -150,24 +150,10 @@
     <section class="page" id="page-me">
       <div class="page-head"><h2>我的</h2><p>账号与云端数据推送</p></div>
 
-      <div class="card">
-        <div class="card-head"><h3>服务器</h3><span class="muted small">数据推送目标</span></div>
-        <div class="form-group"><label>接口地址</label><input id="apiBaseInput" spellcheck="false" placeholder="http://服务器地址/ledger/api.py"></div>
-        <div class="btn-row"><button class="btn" id="btnSaveBase">保存地址</button><button class="btn" id="btnTestBase">测试连接</button></div>
-        <p class="muted small" id="serverHint" style="margin:10px 0 0"></p>
-      </div>
-
       <div class="card" id="authBox">
-        <div class="card-head"><h3>登录 / 注册</h3><span class="muted small">数据存到你自己的账号下</span></div>
-        <div class="type-switch" id="authSwitch">
-          <button class="type-btn active" data-auth="login">登录</button>
-          <button class="type-btn" data-auth="register">注册</button>
-        </div>
-        <div class="form-group"><label>用户名</label><input id="authUser" autocomplete="username" maxlength="32" placeholder="2-32 位字母、数字或中文"></div>
-        <div class="form-group"><label>密码</label><input id="authPass" type="password" autocomplete="current-password" maxlength="128" placeholder="至少 6 位"></div>
-        <div class="form-group hidden" id="nickGroup"><label>昵称（选填）</label><input id="authNick" maxlength="24" placeholder="不填则用用户名"></div>
-        <button class="btn primary block" id="authSubmit">登录</button>
-        <p class="muted small" style="margin:10px 0 0">账号与账目保存在上面指定的服务器数据库中；不填写密码时不会写入任何凭据。</p>
+        <div class="card-head"><h3>尚未登录</h3><span class="muted small">本机试用模式</span></div>
+        <p class="muted small" style="margin:0 0 12px">登录后可将账单推送到你自己的账号下，换设备时用「从云端恢复」取回。不登录也能完整记账，数据保存在本机。</p>
+        <div class="btn-row"><button class="btn primary" id="btnOpenAuthLogin">登录</button><button class="btn" id="btnOpenAuthRegister">注册</button></div>
       </div>
 
       <div id="profileBox" class="hidden">
@@ -199,7 +185,7 @@
 
   <nav class="tabbar">
     <button class="tab active" data-page="home"><span>⌂</span>首页</button>
-    <button class="tab" data-page="entry"><span>✎</span>随手记</button>
+    <button class="tab" data-page="entry"><span>✎</span>记一笔</button>
     <button class="tab tab-ocr" data-page="ocr"><span class="ocr-plus">▤</span><b>拍小票</b></button>
     <button class="tab" data-page="bills"><span>☰</span>账单</button>
     <button class="tab" data-page="reports"><span>◔</span>报表</button>
@@ -244,7 +230,7 @@
       <p class="muted small" id="installTip">在手机浏览器打开本站 → 菜单 → 「添加到主屏幕」，即可像 App 一样全屏使用，并支持离线打开。</p>
       <button class="btn primary block hidden" id="btnInstall">立即安装</button>
     </div>
-    <p class="version">肖肖账本 v0.3.2 · 小票 OCR 智能识别记账 · 本地优先 + 账号云同步</p>
+    <p class="version">肖肖账本 v0.4.0 · 小票 OCR 智能识别记账 · 本地优先 + 账号云同步</p>
   </div>
 </aside>
 
@@ -274,13 +260,87 @@
   </div>
 </div>
 
+<!-- 记一笔：分类选择 + 数字键盘 -->
+<div class="entry-flow hidden" id="entryFlow">
+  <div class="flow-view active" id="catView">
+    <div class="cat-head">
+      <div class="cat-tabs">
+        <button class="cat-tab active" data-ctype="expense">支出</button>
+        <button class="cat-tab" data-ctype="income">收入</button>
+      </div>
+      <button class="cat-cancel" id="catCancel">取消</button>
+    </div>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+
+  <div class="flow-view" id="calcView">
+    <div class="calc-head">
+      <button class="cat-cancel" id="calcCancel">取消</button>
+      <div class="calc-cat" id="calcCat"></div>
+      <button class="cat-more" id="calcDetail">详细</button>
+    </div>
+    <div class="calc-amount" id="calcAmount">0.00</div>
+    <div class="calc-note-wrap"><input id="calcNote" type="text" maxlength="60" placeholder="备注: 点击填写备注"></div>
+    <div class="calc-meta">
+      <label class="calc-meta-btn">📅 <span id="calcDateLabel">今天</span><input type="date" id="calcDateInput"></label>
+      <label class="calc-meta-btn">支付方式 <select id="calcAccountSelect"></select></label>
+    </div>
+    <div class="keypad" id="keypad">
+      <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+      <button class="key-fn" data-key="today"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> 今天</button>
+      <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button><button class="key-fn" data-key="+">+</button>
+      <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button><button class="key-fn" data-key="-">-</button>
+      <button data-key=".">.</button><button data-key="0">0</button>
+      <button class="key-fn" data-key="back"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9L3 12z"/><path d="M12 9l5 6M17 9l-5 6"/></svg></button>
+      <button class="key-done" data-key="done">完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 登录 / 注册弹窗 -->
+<div class="modal-mask hidden" id="authMask">
+  <div class="modal">
+    <div class="modal-head"><h3 id="authModalTitle">账号登录</h3><button class="icon-btn" id="closeAuth">✕</button></div>
+    <div class="modal-body">
+      <div class="type-switch" id="authSwitch">
+        <button class="type-btn active" data-auth="login">登录</button>
+        <button class="type-btn" data-auth="register">注册</button>
+      </div>
+      <div class="form-group"><label>用户名</label><input id="authUser" autocomplete="username" maxlength="32" placeholder="2-32 位字母、数字或中文"></div>
+      <div class="form-group"><label>密码</label><input id="authPass" type="password" autocomplete="current-password" maxlength="128" placeholder="至少 6 位"></div>
+      <div class="form-group hidden" id="nickGroup"><label>昵称（选填）</label><input id="authNick" maxlength="24" placeholder="不填则用用户名"></div>
+      <button class="btn primary block" id="authSubmit">登录</button>
+      <div class="btn-row"><button class="btn" id="cancelAuth">取消</button></div>
+      <p class="muted small" style="margin:10px 0 0">账号与账目保存在云端数据库对应账号下。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 启动登录校验 -->
+<div class="gate-mask" id="gateMask">
+  <div class="gate-center">
+    <div class="gate-logo"><img src="icons/icon-192.png" alt="肖肖账本"></div>
+    <div class="gate-title">肖肖账本</div>
+    <div class="gate-sub">本地优先 · 隐私记账</div>
+  </div>
+  <div class="gate-actions">
+    <div class="gate-sheet">
+      <button id="gateRegister">注册</button>
+      <button id="gateLogin">账号登录</button>
+      <button id="gateTrial">直接试用</button>
+    </div>
+    <button class="gate-sheet gate-cancel" id="gateCancel">取消</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-<script src="js/utils.js?v=4"></script>
-<script src="js/db.js?v=4"></script>
-<script src="js/ocr.js?v=4"></script>
-<script src="js/cloud.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/utils.js?v=5"></script>
+<script src="js/icons.js?v=5"></script>
+<script src="js/db.js?v=5"></script>
+<script src="js/ocr.js?v=5"></script>
+<script src="js/cloud.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>
