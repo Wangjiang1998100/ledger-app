@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1B6E5B">
+<meta name="description" content="小票 OCR 智能识别记账 · 手机端记账工具">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>小票记账 · Ledger</title>
+<link rel="stylesheet" href="css/styles.css?v=2">
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">收</span>
+      <div><strong>小票记账</strong><small id="topSubtitle">本地优先 · 隐私记账</small></div>
+    </div>
+    <button class="icon-btn" id="btnSettings" aria-label="设置">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.64 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.64h.03A1.7 1.7 0 0 0 10.06 3.1V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.36 9v.03A1.7 1.7 0 0 0 20.9 10.06H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>
+    </button>
+  </header>
+
+  <main id="main">
+
+    <!-- 首页 -->
+    <section class="page active" id="page-home">
+      <div class="month-switch">
+        <button class="icon-btn sm" id="prevMonth" aria-label="上个月">‹</button>
+        <strong id="currentMonth">本月</strong>
+        <button class="icon-btn sm" id="nextMonth" aria-label="下个月">›</button>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-label"><span id="summaryMonthLabel">本月收支</span><span class="dot-live">本地数据</span></div>
+        <div class="summary-main"><span class="currency">¥</span><span id="balanceValue">0.00</span><small>结余</small></div>
+        <div class="summary-row">
+          <div><span>支出</span><strong class="expense" id="expenseValue">¥0.00</strong></div>
+          <div><span>收入</span><strong class="income" id="incomeValue">¥0.00</strong></div>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <button class="quick-btn primary" data-go="entry">
+          <span class="qicon">✎</span><span><strong>记一笔</strong><small>3 秒快速记录</small></span>
+        </button>
+        <button class="quick-btn accent" data-go="ocr">
+          <span class="qicon">▤</span><span><strong>拍小票</strong><small>智能识别入账</small></span>
+        </button>
+      </div>
+
+      <div class="card" id="budgetCard">
+        <div class="card-head"><h3>本月预算</h3><button class="text-btn" data-go="settings">设置</button></div>
+        <div id="budgetOverview"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>最近账单</h3><button class="text-btn" data-go="bills">全部 ›</button></div>
+        <div id="recentBills"></div>
+      </div>
+
+      <div class="card" id="recurringCard">
+        <div class="card-head"><h3>周期记账</h3><button class="text-btn" data-go="settings">管理</button></div>
+        <div id="recurringOverview"></div>
+      </div>
+    </section>
+
+    <!-- 记一笔 -->
+    <section class="page" id="page-entry">
+      <div class="page-head"><h2>记一笔</h2><p>金额、分类、账户，几步完成</p></div>
+      <div class="card entry-card">
+        <div class="type-switch">
+          <button class="type-btn active" data-type="expense">支出</button>
+          <button class="type-btn" data-type="income">收入</button>
+          <button class="type-btn" data-type="transfer">转账</button>
+        </div>
+        <div class="amount-field"><span>¥</span><input id="entryAmount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
+        <div class="form-group"><label>分类</label><div id="entryCategories" class="chip-grid"></div></div>
+        <div class="form-group"><label>账户</label><select id="entryAccount"></select></div>
+        <div class="form-group"><label>日期</label><input id="entryDate" type="date"></div>
+        <div class="form-group"><label>备注</label><input id="entryNote" type="text" placeholder="买了什么？" maxlength="60"></div>
+        <div class="form-group"><label>凭证图片（可选）</label>
+          <div class="image-row"><label class="upload-tile">+<input id="entryImage" type="file" accept="image/*" hidden></label><div id="entryImagePreview"></div></div>
+        </div>
+        <button class="btn primary block" id="saveEntry">保存账单</button>
+      </div>
+    </section>
+
+    <!-- OCR -->
+    <section class="page" id="page-ocr">
+      <div class="page-head"><h2>小票 OCR 智能识别</h2><p>拍照或选图，自动识别金额与明细</p></div>
+      <div class="ocr-hero">
+        <label class="capture-btn">
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.2"/></svg>
+          <strong>拍照 / 选择小票</strong>
+          <small>支持多张、支持支付截图</small>
+          <input id="ocrFiles" type="file" accept="image/*" multiple hidden>
+        </label>
+        <p class="ocr-tip">识别在本机完成，图片不会上传服务器</p>
+      </div>
+      <div id="ocrProgress" class="progress-wrap hidden">
+        <div class="progress-line"><span id="ocrProgressText">正在加载识别引擎…</span><b id="ocrPercent">0%</b></div>
+        <div class="progress-track"><div class="progress-bar" id="ocrProgressBar"></div></div>
+      </div>
+      <div id="ocrResults"></div>
+      <div class="ocr-help">
+        <h3>识别要点</h3>
+        <ul>
+          <li>尽量拍完整小票，避免反光与遮挡</li>
+          <li>金额优先取“合计 / 实付 / 总计”行</li>
+          <li>识别后请核对商户、日期与金额</li>
+          <li>重复账单会被提示，可取消勾选</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 账单 -->
+    <section class="page" id="page-bills">
+      <div class="page-head"><h2>账单明细</h2><p>全部记录都可编辑</p></div>
+      <div class="filter-row">
+        <input id="billSearch" type="search" placeholder="搜索商户、备注、分类">
+        <select id="billType"><option value="all">全部类型</option><option value="expense">支出</option><option value="income">收入</option><option value="transfer">转账</option></select>
+      </div>
+      <div id="billList"></div>
+    </section>
+
+    <!-- 报表 -->
+    <section class="page" id="page-reports">
+      <div class="page-head"><h2>收支报表</h2><p>看清钱花在哪里</p></div>
+      <div class="card">
+        <div class="card-head"><h3>分类占比</h3><span class="muted" id="reportMonthLabel">本月</span></div>
+        <div class="chart-wrap"><div class="donut" id="donutChart"></div><div class="legend" id="donutLegend"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>近 6 个月趋势</h3></div>
+        <div class="bars" id="trendBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>分类排行</h3></div>
+        <div id="categoryRank"></div>
+      </div>
+    </section>
+
+    <!-- 我的 -->
+    <section class="page" id="page-me">
+      <div class="page-head"><h2>我的</h2><p>账号与云端数据推送</p></div>
+
+      <div class="card" id="authBox">
+        <div class="card-head"><h3>登录 / 注册</h3><span class="muted small">数据存到你自己的账号下</span></div>
+        <div class="type-switch" id="authSwitch">
+          <button class="type-btn active" data-auth="login">登录</button>
+          <button class="type-btn" data-auth="register">注册</button>
+        </div>
+        <div class="form-group"><label>用户名</label><input id="authUser" autocomplete="username" maxlength="32" placeholder="2-32 位字母、数字或中文"></div>
+        <div class="form-group"><label>密码</label><input id="authPass" type="password" autocomplete="current-password" maxlength="128" placeholder="至少 6 位"></div>
+        <div class="form-group hidden" id="nickGroup"><label>昵称（选填）</label><input id="authNick" maxlength="24" placeholder="不填则用用户名"></div>
+        <button class="btn primary block" id="authSubmit">登录</button>
+        <p class="muted small" style="margin:10px 0 0">本机数据服务需保持运行；账号与账目仅保存在你指定的数据库中。</p>
+      </div>
+
+      <div id="profileBox" class="hidden">
+        <div class="card profile-card">
+          <div class="avatar" id="profileAvatar">我</div>
+          <div class="profile-info"><strong id="profileNick">—</strong><small id="profileUser">—</small></div>
+          <span class="badge-online">本机服务</span>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>数据概览</h3><button class="text-btn" id="btnRefreshStatus">刷新</button></div>
+          <div class="stat-grid">
+            <div><b id="statBills">0</b><small>本机账单</small></div>
+            <div><b id="statReceipts">0</b><small>本机小票</small></div>
+            <div><b id="statCloud">0</b><small>云端记录</small></div>
+          </div>
+          <p class="muted small" id="syncSummary">尚未推送数据</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>数据推送</h3></div>
+          <p class="muted small">确认后，本机账单、小票与设置会保存到你账号下的数据库；本地数据不会被删除。</p>
+          <label class="check-line"><input type="checkbox" id="syncReplace"> 覆盖模式（同时删除云端已不在本机的记录）</label>
+          <div class="btn-row"><button class="btn primary" id="btnPush">推送数据到云端</button><button class="btn" id="btnPull">从云端恢复</button></div>
+          <button class="btn danger block" id="btnLogout" style="margin-top:10px">退出登录</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-page="home"><span>⌂</span>首页</button>
+    <button class="tab" data-page="entry"><span>✎</span>记一笔</button>
+    <button class="tab tab-ocr" data-page="ocr"><span class="ocr-plus">▤</span><b>拍小票</b></button>
+    <button class="tab" data-page="bills"><span>☰</span>账单</button>
+    <button class="tab" data-page="reports"><span>◔</span>报表</button>
+    <button class="tab" data-page="me"><span>♙</span>我的</button>
+  </nav>
+</div>
+
+<!-- 设置抽屉 -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head"><h2>设置</h2><button class="icon-btn" id="closeDrawer">✕</button></div>
+  <div class="drawer-body">
+    <div class="card">
+      <div class="card-head"><h3>预算</h3></div>
+      <div class="form-group"><label>月度总预算（¥）</label><input id="budgetTotal" type="number" min="0" step="1" placeholder="例如 5000"></div>
+      <div id="budgetCategoryList"></div>
+      <button class="btn primary block" id="saveBudget">保存预算</button>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>分类管理</h3></div>
+      <div id="categoryManage"></div>
+      <div class="inline-form"><input id="newCategoryName" placeholder="新分类名称" maxlength="10"><button class="btn sm" id="addCategory">添加</button></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>账户管理</h3></div>
+      <div id="accountManage"></div>
+      <div class="inline-form"><input id="newAccountName" placeholder="新账户名称" maxlength="12"><button class="btn sm" id="addAccount">添加</button></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>周期记账</h3></div>
+      <div id="recurringManage"></div>
+      <div class="inline-form"><input id="recurName" placeholder="名称，如房租"><input id="recurAmount" type="number" placeholder="金额" style="width:90px"><button class="btn sm" id="addRecurring">添加</button></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>数据管理</h3></div>
+      <p class="muted small">数据默认保存在本机浏览器。登录「我的」后可把账目推送到你账号下的数据库，换设备时用「从云端恢复」取回。</p>
+      <div class="btn-row"><button class="btn" id="exportJson">导出 JSON</button><button class="btn" id="exportCsv">导出 CSV</button></div>
+      <div class="btn-row"><label class="btn">导入 JSON<input id="importJson" type="file" accept="application/json" hidden></label><button class="btn danger" id="clearAll">清空数据</button></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3>安装到手机</h3></div>
+      <p class="muted small" id="installTip">在手机浏览器打开本站 → 菜单 → 「添加到主屏幕」，即可像 App 一样全屏使用，并支持离线打开。</p>
+      <button class="btn primary block hidden" id="btnInstall">立即安装</button>
+    </div>
+    <p class="version">Ledger v0.2 · 小票 OCR 智能识别记账 · 本地优先 + 账号云同步</p>
+  </div>
+</aside>
+
+<!-- 账单编辑弹窗 -->
+<div class="modal-mask hidden" id="editMask">
+  <div class="modal">
+    <div class="modal-head"><h3>编辑账单</h3><button class="icon-btn" id="closeEdit">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>商户 / 备注</label><input id="editNote"></div>
+      <div class="form-group"><label>金额（¥）</label><input id="editAmount" type="number" step="0.01"></div>
+      <div class="form-group"><label>分类</label><select id="editCategory"></select></div>
+      <div class="form-group"><label>日期</label><input id="editDate" type="date"></div>
+      <button class="btn primary block" id="saveEdit">保存修改</button>
+    </div>
+  </div>
+</div>
+
+<!-- 数据推送确认弹窗 -->
+<div class="modal-mask hidden" id="pushMask">
+  <div class="modal">
+    <div class="modal-head"><h3>确认推送数据</h3><button class="icon-btn" id="closePush">✕</button></div>
+    <div class="modal-body">
+      <p id="pushSummary" class="push-summary"></p>
+      <p class="muted small" id="pushWarning"></p>
+      <div class="btn-row"><button class="btn" id="cancelPush">取消</button><button class="btn primary" id="confirmPush">确认推送</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+<script src="js/utils.js?v=2"></script>
+<script src="js/db.js?v=2"></script>
+<script src="js/ocr.js?v=2"></script>
+<script src="js/cloud.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
+</body>
+</html>
