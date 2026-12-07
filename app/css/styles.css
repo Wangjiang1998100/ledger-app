@@ -99,8 +99,12 @@ main{padding:16px 16px 8px}
 .amount-field input::placeholder{color:#CBD3D0}
 .form-group{margin-bottom:15px}
 .form-group label,.inline-form label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
-.form-group input[type=text],.form-group input[type=date],.form-group input[type=number],.form-group select,.inline-form input,.filter-row input,.filter-row select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#FBFCFB;outline:none}
-.form-group input:focus,.inline-form input:focus,.filter-row input:focus{border-color:var(--green)}
+.form-group input:not([type=file]):not([type=checkbox]),.form-group select,.inline-form input,.filter-row input,.filter-row select{width:100%;padding:12px 14px;border:1px solid transparent;border-radius:12px;background:#F1F6F3;outline:none;font-size:15px;transition:background .16s,border-color .16s,box-shadow .16s}
+.form-group input:not([type=file]):not([type=checkbox])::placeholder,.inline-form input::placeholder,.filter-row input::placeholder{color:#9AA8A3}
+.form-group input:not([type=file]):not([type=checkbox]):focus,.form-group select:focus,.inline-form input:focus,.filter-row input:focus,.filter-row select:focus{background:#fff;border-color:var(--green);box-shadow:0 0 0 3px rgba(27,110,91,.12)}
+.form-group label{font-weight:500}
+.modal-body .form-group{margin-bottom:16px}
+.modal-body .form-group label{margin-bottom:8px}
 .chip-grid{display:flex;flex-wrap:wrap;gap:7px}
 .chip{padding:7px 12px;border-radius:20px;background:#F0F4F2;font-size:13px;border:1px solid transparent}
 .chip.active{background:var(--green);color:#fff;border-color:var(--green)}
