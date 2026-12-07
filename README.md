@@ -45,8 +45,10 @@ ledger-app/
 ├─ server/                  本机数据服务（v0.2）
 │  ├─ local_api.py
 │  └─ data/ledger.db        运行时生成，已加入 .gitignore
-└─ .github/workflows/ci.yml
+└─ .github/workflows/ci.yml        # 本地保留；仓库中见 docs/ci.yml.example
 ```
+
+> GitHub 仓库中 CI 配置以 `docs/ci.yml.example` 存放：细粒度令牌默认无权写入 `.github/workflows/`，为令牌补充 **Workflows** 权限后可移回该目录启用 Actions。
 
 ## 本地运行（含账号与数据库）
 ```bash
