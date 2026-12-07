@@ -15,3 +15,11 @@ Thumbs.db
 server/data/*.db
 server/data/*.db-*
 server/data/*.sqlite*
+
+# Android 构建产物、生成资源与签名密钥（不入库）
+android/assets/
+android/res/
+android/build/
+*.jks
+*.keystore
+keystore.txt
