@@ -333,7 +333,7 @@
     list.forEach(b => { byCat[b.category] = (byCat[b.category] || 0) + Number(b.amount || 0); });
     const entries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
     const total = entries.reduce((s, e) => s + e[1], 0);
-    const palette = ['#1B6E5B', '#C2712E', '#5B7FA6', '#6C63A6', '#B0587A', '#C39A2C', '#3E8E8A', '#7A6A55', '#A4554E', '#8A9693'];
+    const palette = ['#1668D6', '#2688FF', '#4A9CFF', '#74B6FF', '#5A7FD0', '#1E79E8', '#3E8FD9', '#356FBE', '#9CC9FF', '#6E9DE0'];
     if (total > 0) {
       let acc = 0;
       const segs = entries.map(([name, val], i) => {
@@ -342,10 +342,10 @@
         return `${color} ${from}deg ${acc / total * 360}deg`;
       });
       $('donutChart').style.background = `conic-gradient(${segs.join(',')})`;
-      $('donutChart').innerHTML = `<div class="donut-center">总支出<br><b style="font-size:14px;color:#1C2B28">¥${U.money(total)}</b></div>`;
+      $('donutChart').innerHTML = `<div class="donut-center">总支出<br><b style="font-size:14px;color:#1B2A3D">¥${U.money(total)}</b></div>`;
       $('donutLegend').innerHTML = entries.slice(0, 6).map(([name, val], i) => `<div class="legend-row"><i class="legend-dot" style="background:${palette[i % palette.length]}"></i><span>${U.esc(name)}</span><b>¥${U.money(val)}</b></div>`).join('');
     } else {
-      $('donutChart').style.background = '#EEF2F0';
+      $('donutChart').style.background = '#EDF3FC';
       $('donutChart').innerHTML = '<div class="donut-center">暂无支出</div>';
       $('donutLegend').innerHTML = '<span class="muted small">该月还没有支出记录</span>';
     }
@@ -497,7 +497,7 @@
 
   function renderDrawer() {
     $('budgetTotal').value = state.budgetTotal || '';
-    $('budgetCategoryList').innerHTML = state.categories.filter(c => c.type === 'expense').map(c => `<div class="inline-form" style="margin-top:8px"><label style="flex:1;margin:0;color:#1C2B28;font-size:13px">${U.esc(c.name)}</label><input type="number" min="0" step="1" data-bcat="${U.esc(c.name)}" value="${state.categoryBudgets[c.name] || ''}" placeholder="不限" style="width:100px"></div>`).join('');
+    $('budgetCategoryList').innerHTML = state.categories.filter(c => c.type === 'expense').map(c => `<div class="inline-form" style="margin-top:8px"><label style="flex:1;margin:0;color:#1B2A3D;font-size:13px">${U.esc(c.name)}</label><input type="number" min="0" step="1" data-bcat="${U.esc(c.name)}" value="${state.categoryBudgets[c.name] || ''}" placeholder="不限" style="width:100px"></div>`).join('');
     $('categoryManage').innerHTML = state.categories.map((c, i) => `<div class="manage-row"><span>${U.esc(c.icon)} ${U.esc(c.name)} <span class="muted small">${c.type === 'income' ? '收入' : '支出'}</span></span><button class="mini-del" data-delcat="${i}">删除</button></div>`).join('');
     $('accountManage').innerHTML = state.accounts.map((a, i) => `<div class="manage-row"><span>${U.esc(a)}</span><button class="mini-del" data-delacc="${i}">删除</button></div>`).join('');
     $('recurringManage').innerHTML = state.recurring.length ? state.recurring.map(r => `<div class="manage-row"><span>${U.esc(r.name)} · ¥${U.money(r.amount)}</span><button class="mini-del" data-delrec="${U.esc(r.id)}">删除</button></div>`).join('') : '<div class="empty small">暂无</div>';
@@ -577,7 +577,7 @@
     $('addCategory').onclick = async () => {
       const name = $('newCategoryName').value.trim(); if (!name) return;
       if (state.categories.some(c => c.name === name)) { U.toast('分类已存在'); return; }
-      state.categories.push({ name, icon: name.slice(0, 1), color: '#5B7FA6', type: 'expense' });
+      state.categories.push({ name, icon: name.slice(0, 1), color: '#4A9CFF', type: 'expense' });
       await DB.setSetting('categories', state.categories);
       $('newCategoryName').value = ''; await refresh(); U.toast('已添加');
     };
