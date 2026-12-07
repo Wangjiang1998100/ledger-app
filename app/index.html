@@ -11,7 +11,7 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>肖肖账本 · Ledger</title>
-<link rel="stylesheet" href="css/styles.css?v=3">
+<link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
 <div class="app-shell">
@@ -47,7 +47,7 @@
 
       <div class="quick-actions">
         <button class="quick-btn primary" data-go="entry">
-          <span class="qicon">✎</span><span><strong>记一笔</strong><small>3 秒快速记录</small></span>
+          <span class="qicon">✎</span><span><strong>随手记</strong><small>3 秒快速记录</small></span>
         </button>
         <button class="quick-btn accent" data-go="ocr">
           <span class="qicon">▤</span><span><strong>拍小票</strong><small>智能识别入账</small></span>
@@ -70,9 +70,9 @@
       </div>
     </section>
 
-    <!-- 记一笔 -->
+    <!-- 随手记 -->
     <section class="page" id="page-entry">
-      <div class="page-head"><h2>记一笔</h2><p>金额、分类、账户，几步完成</p></div>
+      <div class="page-head"><h2>随手记</h2><p>金额、分类、支付方式，几步完成</p></div>
       <div class="card entry-card">
         <div class="type-switch">
           <button class="type-btn active" data-type="expense">支出</button>
@@ -81,9 +81,9 @@
         </div>
         <div class="amount-field"><span>¥</span><input id="entryAmount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off"></div>
         <div class="form-group"><label>分类</label><div id="entryCategories" class="chip-grid"></div></div>
-        <div class="form-group"><label>账户</label><select id="entryAccount"></select></div>
-        <div class="form-group"><label>日期</label><input id="entryDate" type="date"></div>
         <div class="form-group"><label>备注</label><input id="entryNote" type="text" placeholder="买了什么？" maxlength="60"></div>
+        <div class="form-group"><label>日期</label><input id="entryDate" type="date"></div>
+        <div class="form-group"><label>支付方式</label><select id="entryAccount"></select></div>
         <div class="form-group"><label>凭证图片（可选）</label>
           <div class="image-row"><label class="upload-tile">+<input id="entryImage" type="file" accept="image/*" hidden></label><div id="entryImagePreview"></div></div>
         </div>
@@ -199,7 +199,7 @@
 
   <nav class="tabbar">
     <button class="tab active" data-page="home"><span>⌂</span>首页</button>
-    <button class="tab" data-page="entry"><span>✎</span>记一笔</button>
+    <button class="tab" data-page="entry"><span>✎</span>随手记</button>
     <button class="tab tab-ocr" data-page="ocr"><span class="ocr-plus">▤</span><b>拍小票</b></button>
     <button class="tab" data-page="bills"><span>☰</span>账单</button>
     <button class="tab" data-page="reports"><span>◔</span>报表</button>
@@ -224,9 +224,9 @@
       <div class="inline-form"><input id="newCategoryName" placeholder="新分类名称" maxlength="10"><button class="btn sm" id="addCategory">添加</button></div>
     </div>
     <div class="card">
-      <div class="card-head"><h3>账户管理</h3></div>
+      <div class="card-head"><h3>支付方式管理</h3></div>
       <div id="accountManage"></div>
-      <div class="inline-form"><input id="newAccountName" placeholder="新账户名称" maxlength="12"><button class="btn sm" id="addAccount">添加</button></div>
+      <div class="inline-form"><input id="newAccountName" placeholder="新支付方式名称" maxlength="12"><button class="btn sm" id="addAccount">添加</button></div>
     </div>
     <div class="card">
       <div class="card-head"><h3>周期记账</h3></div>
@@ -244,7 +244,7 @@
       <p class="muted small" id="installTip">在手机浏览器打开本站 → 菜单 → 「添加到主屏幕」，即可像 App 一样全屏使用，并支持离线打开。</p>
       <button class="btn primary block hidden" id="btnInstall">立即安装</button>
     </div>
-    <p class="version">肖肖账本 v0.3.1 · 小票 OCR 智能识别记账 · 本地优先 + 账号云同步</p>
+    <p class="version">肖肖账本 v0.3.2 · 小票 OCR 智能识别记账 · 本地优先 + 账号云同步</p>
   </div>
 </aside>
 
@@ -277,10 +277,10 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
-<script src="js/utils.js?v=3"></script>
-<script src="js/db.js?v=3"></script>
-<script src="js/ocr.js?v=3"></script>
-<script src="js/cloud.js?v=3"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/utils.js?v=4"></script>
+<script src="js/db.js?v=4"></script>
+<script src="js/ocr.js?v=4"></script>
+<script src="js/cloud.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>
