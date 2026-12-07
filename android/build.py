@@ -52,8 +52,6 @@ def prepare_assets(api_base):
     for name in ["index.html", "manifest.webmanifest", "sw.js"]:
         if (ASSETS / name).exists():
             (ASSETS / name).unlink()
-    for d in ["css", "js", "icons"]:
-        shutil.rmtree(ASSETS / d, ignore_errors=True)
     shutil.copytree(APP, ASSETS, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns("*.map"))
     p = ASSETS / "index.html"
@@ -75,16 +73,15 @@ def prepare_res():
     (RES / "mipmap").mkdir(parents=True)
     (RES / "values" / "strings.xml").write_text(
         '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n'
-        '  <string name="app_name">小票记账</string>\n</resources>\n', encoding="utf-8")
+        '  <string name="app_name">肖肖账本</string>\n</resources>\n', encoding="utf-8")
     shutil.copy(APP / "icons" / "icon-192.png", RES / "mipmap" / "ic_launcher.png")
 
 
 def build(api_base, out):
     tc = find_toolchain()
     # aapt2 等原生 Windows 工具对非 ASCII 路径支持不佳，统一在 ASCII 工作区构建
-    work = tc / "buildwork"
-    shutil.rmtree(work, ignore_errors=True)
-    work.mkdir(parents=True)
+    work = tc / "buildwork" / ("run-" + __import__("time").strftime("%Y%m%d-%H%M%S"))
+    work.mkdir(parents=True, exist_ok=True)
     jdk = tc / "jdk"
     sdk = tc / "sdk"
     bt = sdk / "build-tools" / "34.0.0"
@@ -155,6 +152,6 @@ def build(api_base, out):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--api-base", default=DEFAULT_API)
-    ap.add_argument("--out", default=str(ROOT.parent / "ledger-app-android-test" / "小票记账-v0.3-native.apk"))
+    ap.add_argument("--out", default=str(ROOT.parent / "ledger-app-android-test" / "肖肖账本-v0.3.1-native.apk"))
     a = ap.parse_args()
     build(a.api_base, Path(a.out))
