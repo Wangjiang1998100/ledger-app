@@ -73,7 +73,7 @@
     </div>`;
   }
 
-  /* ---------- 记一笔 ---------- */
+  /* ---------- 随手记 ---------- */
   function renderEntry() {
     const cs = state.categories.filter(c => !c.type || c.type === state.entryType);
     if (!cs.some(c => c.name === state.entryCategory)) state.entryCategory = cs[0]?.name || '其他';
@@ -383,7 +383,7 @@
     U.toast('已导出 JSON');
   }
   async function exportCsv() {
-    const rows = [['日期', '类型', '分类', '账户', '备注', '金额', '来源']];
+    const rows = [['日期', '类型', '分类', '支付方式', '备注', '金额', '来源']];
     [...state.bills].sort((a, b) => (a.date || '').localeCompare(b.date || '')).forEach(b => rows.push([b.date, b.type, b.category, b.account, b.note || '', b.amount, b.fromOcr ? '小票OCR' : '手动']));
     const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
     download(`ledger-bills-${U.today()}.csv`, csv, 'text/csv;charset=utf-8');
@@ -446,7 +446,7 @@
     };
     $('addAccount').onclick = async () => {
       const name = $('newAccountName').value.trim(); if (!name) return;
-      if (state.accounts.includes(name)) { U.toast('账户已存在'); return; }
+      if (state.accounts.includes(name)) { U.toast('支付方式已存在'); return; }
       state.accounts.push(name); await DB.setSetting('accounts', state.accounts);
       $('newAccountName').value = ''; await refresh();
     };
