@@ -20,7 +20,7 @@ import android.widget.Toast;
 import java.io.File;
 import java.util.UUID;
 
-/** 小票记账 · 原生 Android 容器：界面由 APK 内置资源离线提供。 */
+/** 肖肖账本 · 原生 Android 容器：界面由 APK 内置资源离线提供。 */
 public class MainActivity extends Activity {
     private static final int REQ_FILE = 1001;
     private static final int REQ_CAMERA = 1002;
