@@ -24,7 +24,8 @@
 | OCR | Tesseract.js v5（chi_sim+eng）、引擎/核心/语言包随包内置 | 完全离线识别，图片不出设备 |
 | 本机存储 | IndexedDB | 本地优先、容量足够存小票图片 |
 | 原生能力 | ContentProvider 相机输出、WebChromeClient 文件选择、Java HttpURLConnection 原生 API 通道 | 不依赖第三方库，避开 WebView 跨域与混合内容限制 |
-| 服务端 | 阿里云 Windows Server：IIS CGI 入口 + 常驻 Python 服务 + SQLite | 80 端口对外，零第三方依赖，按账号隔离 |
+| 云端数据库 | MySQL 8.0（utf8mb4/InnoDB，12 张结构化表，表/字段/索引均有中文备注） | 可直接 SQL 查询维护、视图盘点、日志审计、每日备份 |
+| 服务端 | 阿里云 Windows Server：IIS CGI 入口 + 常驻 Python 服务 + 统一数据层 | 80 端口对外，本机可选 SQLite 回退，按账号隔离 |
 | 构建 | JDK 17 + Android SDK 34：javac → d8 → aapt2 → zipalign → apksigner | 无需 Gradle / Android Studio，脚本一键产出签名 APK |
 
 ## 目录结构
@@ -44,10 +45,15 @@ ledger-app/
 │  ├─ fetch_ocr_assets.py   下载离线 OCR 引擎与语言包
 │  └─ assets/, res/, build/ 构建时生成，已加入 .gitignore
 ├─ server/
-│  ├─ local_api.py          数据服务（SQLite + HTTP API）
+│  ├─ local_api.py          数据服务 HTTP 层（路由/CORS/限流）
+│  ├─ store.py              统一数据访问层（sqlite / mysql 双后端）
 │  ├─ cgi_api.py            IIS CGI 入口（部署为 site/ledger/api.py）
+│  ├─ mysql/001_schema.sql   云端建库建表脚本（含全量中文备注）
+│  ├─ mysql/backup_mysql.ps1 每日备份脚本
+│  ├─ vendor/pymysql/        内置纯 Python MySQL 驱动（免 pip）
+│  ├─ db_config.json         服务器本地连接配置，已加入 .gitignore
 │  ├─ deploy/               下载页、IIS 配置参考
-│  └─ data/ledger.db        运行时生成，已加入 .gitignore
+│  └─ data/ledger.db        本机 SQLite 回退库，运行时生成，已加入 .gitignore
 └─ .github/workflows/ci.yml        # 本地保留；仓库中见 docs/ci.yml.example
 ```
 
@@ -57,7 +63,7 @@ ledger-app/
 - 下载页：<http://101.37.182.234/ledger/>
 - APK 直链：<http://101.37.182.234/ledger/app.apk>（包名 `com.milestac.receiptledger`，Android 7.0+）
 - 云端接口：`http://101.37.182.234/ledger/api.py?p=`，可在 App 的「我的 → 服务器」中更改
-- 服务器侧：`site/ledger/api.py`（IIS CGI）→ `127.0.0.1:8765/api/*`（Python 服务，由计划任务 `LedgerApiService` 常驻）→ SQLite 数据库；公网仅 80 端口开放
+- 服务器侧：`site/ledger/api.py`（IIS CGI）→ `127.0.0.1:8765/api/*`（Python 服务，由计划任务 `LedgerApiService` 常驻）→ MySQL `ledger_app`（仅监听 127.0.0.1:3306）；公网仅 80 端口开放，每日 03:00 计划任务 `LedgerMysqlBackup` 全库备份
 - 使用顺序：注册/登录 → 记账或拍小票 → 「推送数据到云端」→ 确认；换机登录同账号后「从云端恢复」
 
 ## 本地运行与构建
@@ -101,4 +107,4 @@ python android/build.py --api-base "http://101.37.182.234/ledger/api.py?p=" --ou
 - v1.0：上架渠道、正式签名与发布流程
 
 ## 数据与安全
-默认数据保存在设备本地 IndexedDB；登录并确认推送后，账目副本写入服务器 SQLite 数据库中对应账号。项目代码不含任何账号、密码或密钥信息，凭据与签名密钥统一留在用户本机，不写入交付物或仓库。
+默认数据保存在设备本地 IndexedDB；登录并确认推送后，账目副本写入服务器 MySQL `ledger_app` 中对应账号的结构化表。项目代码不含任何账号、密码或密钥信息；数据库连接凭据只存于服务器本地 `db_config.json`，签名密钥统一留在用户本机，均不写入交付物或仓库。数据库设计说明、字段字典与维护规范见 `docs/数据库设计说明.md` 与交付目录中的 Excel 字段字典。
