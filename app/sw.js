@@ -1,9 +1,9 @@
 /* 离线缓存：核心应用文件本地可用；原生版 OCR 引擎与语言包随 APK 内置 */
-const CACHE = 'ledger-v0.3.1';
+const CACHE = 'ledger-v0.3.2';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest',
-  './css/styles.css?v=3',
-  './js/utils.js?v=3', './js/db.js?v=3', './js/ocr.js?v=3', './js/cloud.js?v=3', './js/app.js?v=3',
+  './css/styles.css?v=4',
+  './js/utils.js?v=4', './js/db.js?v=4', './js/ocr.js?v=4', './js/cloud.js?v=4', './js/app.js?v=4',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'
 ];
 
